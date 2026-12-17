@@ -8,6 +8,10 @@
 .gitignore
 .gitlab-ci.yml
 .travis.yml
+.codeclimate.yml
+.codecov.yml
+.mergify.yml
+.scrutinizer.yml
 .DS_Store
 Thumbs.db
 behat.yml
