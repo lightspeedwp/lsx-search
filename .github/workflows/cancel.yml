@@ -1,5 +1,10 @@
 name: Cancel
 on: pull_request
+
+permissions:
+  actions: write
+  contents: read
+
 jobs:
   cancel:
     name: 'Cancel Previous Runs'
@@ -7,7 +12,12 @@ jobs:
     timeout-minutes: 3
     steps:
       - name: Get all workflow ids and set to env variable
-        run: echo ::set-env name=WORKFLOW_IDS_TO_CANCEL::$(curl https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows -s | jq -r '.workflows | map(.id|tostring) | join(",")')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          ids=$(curl -fsS -H "Authorization: Bearer ${GH_TOKEN}" "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows" | jq -r '.workflows | map(.id|tostring) | join(",")')
+          echo "WORKFLOW_IDS_TO_CANCEL=${ids}" >> "$GITHUB_ENV"
 
       - uses: styfle/cancel-workflow-action@d07a454dad7609a92316b57b23c9ccfd4f59af66 # 0.13.1
         with:
